@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS = {
     address: { ar: 'العنوان، المدينة', fr: 'Adresse, ville', en: 'Address, city' },
     mapsUrl: '',
   },
+  music: { url: '', start: 0 },
   rsvpDeadline: '2027-08-01',
   allowCompanions: true,
   askDietary: true,
