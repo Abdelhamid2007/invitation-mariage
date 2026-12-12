@@ -116,6 +116,14 @@
           <label>Thème<select data-k="theme" id="theme-select"></select></label>
           <label>Lien Google Maps (facultatif)<input type="url" data-k="venue.mapsUrl" placeholder="https://maps.app.goo.gl/…"></label>
         </div>
+        <h3>Musique à l’ouverture</h3>
+        <p class="hint">La chanson démarre quand l’invité ouvre les portes, avec un bouton pour couper le son. Mets le fichier MP3 dans le dossier <code>music/</code> du dépôt GitHub et écris son chemin (ex. <code>music/chanson.mp3</code>), ou colle un lien direct vers un MP3. Laisse vide pour ne pas mettre de musique.</p>
+        <div class="grid2">
+          <label>Fichier ou lien MP3<input data-k="music.url" id="music-url" placeholder="music/chanson.mp3"></label>
+          <label>Commencer à (secondes)<input type="number" min="0" step="1" data-k="music.start" id="music-start" placeholder="0"></label>
+        </div>
+        <div class="row"><button type="button" class="btn small ghost" id="music-test">▶ Écouter</button><span class="hint" id="music-msg"></span></div>
+        <audio id="music-preview" preload="none"></audio>
         <label class="check"><input type="checkbox" data-k="allowCompanions"> Les invités peuvent indiquer un nombre de personnes</label>
         <label class="check"><input type="checkbox" data-k="askDietary"> Demander les allergies</label>
         <label class="check"><input type="checkbox" data-k="askSong"> Demander une chanson</label>
