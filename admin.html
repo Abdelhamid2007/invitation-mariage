@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin — Invitation</title>
+<meta name="theme-color" content="#1d5244">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+<div id="demo-banner" class="demo-banner" hidden>Mode démo : les données restent dans ce navigateur. Configure Supabase (voir README) pour la vraie mise en ligne.</div>
+
+<section id="login" class="login" hidden>
+  <form id="login-form" class="panel">
+    <h1>Espace mariés</h1>
+    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="login-err" hidden></p>
+    <button class="btn primary">Se connecter</button>
+  </form>
+</section>
+
+<div id="shell" hidden>
+  <header class="top">
+    <strong id="title">Invitation</strong>
+    <div class="top-actions">
+      <a class="btn small" id="preview" target="_blank" rel="noopener">Voir l’invitation</a>
+      <button class="btn small ghost" id="logout">Déconnexion</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="dash" class="on">Réponses</button>
+    <button data-tab="guests">Invités</button>
+    <button data-tab="settings">Invitation</button>
+  </nav>
+
+  <!-- ================= Tableau de bord ================= -->
+  <main id="tab-dash" class="tab">
+    <div class="stats" id="stats"></div>
+    <h3>Par soirée</h3>
+    <div class="stats" id="per-event"></div>
+    <div class="row between">
+      <h3>Réponses</h3>
+      <div class="row">
+        <button class="btn small ghost" id="refresh">Actualiser</button>
+        <button class="btn small" id="csv">Exporter CSV</button>
+      </div>
+    </div>
+    <div class="row filters" id="rsvp-filter">
+      <button data-f="all" class="chip on">Toutes</button>
+      <button data-f="yes" class="chip">Présents</button>
+      <button data-f="no" class="chip">Absents</button>
+    </div>
+    <div id="rsvp-list" class="list"></div>
+    <p class="empty" id="rsvp-empty" hidden>Aucune réponse pour l’instant.</p>
+  </main>
+
+  <!-- ================= Invités ================= -->
+  <main id="tab-guests" class="tab" hidden>
+    <form id="guest-form" class="panel">
+      <h3 id="guest-form-title">Ajouter un invité</h3>
+      <input type="hidden" name="id">
+      <div class="grid2">
+        <label>Nom affiché<input name="name" required placeholder="Ex : Tante Nadia et famille"></label>
+        <label>Téléphone WhatsApp<input name="phone" inputmode="tel" placeholder="06 12 34 56 78"></label>
+        <label>Places réservées<input name="seats" type="number" min="1" max="30" value="1"></label>
+        <label>Langue<select name="lang"><option value="">Par défaut</option><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
+        <label>Côté<select name="side"><option value="">—</option><option value="mariee">Mariée</option><option value="marie">Marié</option><option value="commun">Commun</option></select></label>
+      </div>
+      <div class="row">
+        <button class="btn primary">Enregistrer</button>
+        <button type="button" class="btn ghost" id="guest-cancel" hidden>Annuler</button>
+      </div>
+    </form>
+
+    <details class="panel">
+      <summary><b>Importer une liste</b></summary>
+      <p class="hint">Une ligne par invité : <code>Nom ; téléphone ; places ; langue</code> (les trois derniers sont facultatifs). Tu peux coller depuis Excel ou Google Sheets.</p>
+      <textarea id="import-text" rows="6" placeholder="Tante Nadia et famille; 0612345678; 4; ar&#10;Famille Benali; +212 661 22 33 44; 3"></textarea>
+      <button class="btn" id="import-btn">Importer</button>
+      <p class="hint" id="import-msg"></p>
+    </details>
+
+    <div class="panel">
+      <div class="row between"><h3>Lien général</h3></div>
+      <p class="hint">Pour les groupes WhatsApp ou les personnes hors liste (pas de nom pré-rempli).</p>
+      <div class="row"><button class="btn small" id="general-wa">Partager sur WhatsApp</button><button class="btn small ghost" id="general-copy">Copier le lien</button></div>
+    </div>
+
+    <div class="row between">
+      <h3 id="guest-count">Invités</h3>
+      <input id="guest-search" class="search" placeholder="Rechercher…">
+    </div>
+    <div class="row filters" id="guest-filter">
+      <button data-f="all" class="chip on">Tous</button>
+      <button data-f="tosend" class="chip">À envoyer</button>
+      <button data-f="waiting" class="chip">Sans réponse</button>
+      <button data-f="answered" class="chip">Ont répondu</button>
+    </div>
+    <div id="guest-list" class="list"></div>
+    <p class="empty" id="guest-empty" hidden>Aucun invité. Ajoute-les ci-dessus ou importe une liste.</p>
+  </main>
+
+  <!-- ================= Réglages de l'invitation ================= -->
+  <main id="tab-settings" class="tab" hidden>
+    <form id="settings-form">
+      <div class="panel">
+        <h3>Général</h3>
+        <div class="grid2">
+          <label>Date du mariage<input type="date" data-k="date"></label>
+          <label>Heure<input type="time" data-k="time"></label>
+          <label>Réponse avant le<input type="date" data-k="rsvpDeadline"></label>
+          <label>Langue par défaut<select data-k="defaultLang"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
+          <label>Thème<select data-k="theme" id="theme-select"></select></label>
+          <label>Lien Google Maps (facultatif)<input type="url" data-k="venue.mapsUrl" placeholder="https://maps.app.goo.gl/…"></label>
+        </div>
+        <label class="check"><input type="checkbox" data-k="allowCompanions"> Les invités peuvent indiquer un nombre de personnes</label>
+        <label class="check"><input type="checkbox" data-k="askDietary"> Demander les allergies</label>
+        <label class="check"><input type="checkbox" data-k="askSong"> Demander une chanson</label>
+      </div>
+
+      <div class="panel">
+        <div class="row between">
+          <h3>Textes</h3>
+          <div class="seg" id="lang-seg">
+            <button type="button" data-l="ar" class="on">ع</button><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button>
+          </div>
+        </div>
+        <div id="lang-fields"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row between"><h3>Programme et soirées</h3><button type="button" class="btn small" id="add-event">+ Ajouter</button></div>
+        <p class="hint">Chaque élément apparaît dans le programme. S’il y en a plusieurs, les invités cochent ceux auxquels ils viennent.</p>
+        <div id="events"></div>
+      </div>
+
+      <div class="save-bar">
+        <span id="save-msg" class="hint"></span>
+        <button class="btn primary">Enregistrer l’invitation</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script type="module" src="assets/admin.js"></script>
+</body>
+</html>
