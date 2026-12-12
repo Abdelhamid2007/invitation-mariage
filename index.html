@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invitation</title>
+<meta name="description" content="Invitation de mariage">
+<meta property="og:title" content="Invitation de mariage">
+<meta property="og:description" content="Vous êtes invités ✨">
+<meta name="theme-color" content="#1d5244">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="invite">
+<div id="demo-banner" class="demo-banner" hidden>Mode démo — les réponses restent dans ce navigateur</div>
+
+<nav class="langs" aria-label="Langue">
+  <button data-lang="ar">ع</button><button data-lang="fr">FR</button><button data-lang="en">EN</button>
+</nav>
+
+<div id="doors" class="doors" role="button" tabindex="0">
+  <div class="door left"><span class="knocker"></span></div>
+  <div class="door right"><span class="knocker"></span></div>
+  <p class="doors-hint" id="t-open"></p>
+</div>
+
+<main id="app" class="page" hidden>
+  <section class="cover">
+    <div class="arch">
+      <p class="dear" id="dear" hidden></p>
+      <p class="hosts" id="hosts"></p>
+      <h1 class="names"><span id="name-a"></span><span class="amp">&amp;</span><span id="name-b"></span></h1>
+      <p class="message" id="message"></p>
+      <div class="ornament"></div>
+      <p class="date" id="date"></p>
+      <p class="venue-short" id="venue-short"></p>
+    </div>
+  </section>
+
+  <section class="card countdown-card" id="countdown-card">
+    <h2 id="t-countdown"></h2>
+    <div class="countdown">
+      <div><b id="cd-d">0</b><span id="t-days"></span></div>
+      <div><b id="cd-h">0</b><span id="t-hours"></span></div>
+      <div><b id="cd-m">0</b><span id="t-minutes"></span></div>
+    </div>
+    <button class="link-btn" id="ics"></button>
+  </section>
+
+  <section class="card" id="program-card">
+    <h2 id="t-program"></h2>
+    <ol class="timeline" id="program"></ol>
+  </section>
+
+  <section class="card" id="venue-card">
+    <h2 id="t-venue"></h2>
+    <p class="venue-name" id="venue-name"></p>
+    <p class="venue-address" id="venue-address"></p>
+    <div class="map-wrap" id="map-wrap" hidden><iframe id="map" title="Carte" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <a class="btn" id="map-btn" target="_blank" rel="noopener"></a>
+  </section>
+
+  <section class="card" id="rsvp-card">
+    <h2 id="t-rsvp"></h2>
+    <p class="muted" id="rsvp-by"></p>
+
+    <form id="rsvp-form" novalidate>
+      <label class="field"><span><span id="t-fullName"></span> *</span><input name="name" required maxlength="120" autocomplete="name"></label>
+
+      <fieldset class="field">
+        <legend id="t-attending"></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="attending" value="yes" required><span id="t-yes"></span></label>
+          <label class="choice"><input type="radio" name="attending" value="no"><span id="t-no"></span></label>
+        </div>
+      </fieldset>
+
+      <div id="yes-fields" hidden>
+        <div class="field stepper-row">
+          <span id="t-persons"></span>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="-">−</button>
+            <output id="count">1</output>
+            <button type="button" data-step="1" aria-label="+">+</button>
+          </div>
+        </div>
+        <p class="muted small" id="seats-note" hidden></p>
+
+        <fieldset class="field" id="events-field">
+          <legend id="t-whichEvents"></legend>
+          <div class="choices wrap" id="event-choices"></div>
+        </fieldset>
+
+        <label class="field" id="dietary-field"><span id="t-dietary"></span><input name="dietary" maxlength="500"></label>
+        <label class="field" id="song-field"><span id="t-song"></span><input name="song" maxlength="200"></label>
+      </div>
+
+      <label class="field"><span id="t-message"></span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+
+      <p class="error" id="form-error" hidden></p>
+      <button class="btn primary" type="submit" id="send"></button>
+    </form>
+
+    <div id="thanks" class="thanks" hidden>
+      <span class="knocker big"></span>
+      <p id="thanks-text"></p>
+      <button class="link-btn" id="edit"></button>
+    </div>
+  </section>
+
+  <footer class="foot"><div class="ornament"></div><p id="foot-names"></p></footer>
+</main>
+
+<script type="module" src="assets/invite.js"></script>
+</body>
+</html>
