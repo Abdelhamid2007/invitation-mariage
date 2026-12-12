@@ -135,7 +135,41 @@ function downloadIcs() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// ---------- Musique ----------
+let wantMusic = true;
+function startMusic() {
+  const url = S.music && S.music.url;
+  if (!url) return;
+  const a = $('music'), btn = $('music-btn');
+  if (!a.src) {
+    a.src = url;
+    const start = Number(S.music.start) || 0;
+    if (start > 0) a.addEventListener('loadedmetadata', () => { try { a.currentTime = start; } catch {} }, { once: true });
+  }
+  btn.hidden = false;
+  // Le clic sur les portes autorise le navigateur à lancer le son ; montée progressive du volume.
+  a.volume = 0;
+  a.play().then(() => {
+    btn.classList.remove('off');
+    let v = 0;
+    const f = setInterval(() => { v = Math.min(0.8, v + 0.05); a.volume = v; if (v >= 0.8) clearInterval(f); }, 120);
+  }).catch(() => btn.classList.add('off'));
+}
+function toggleMusic() {
+  const a = $('music');
+  if (a.paused) { wantMusic = true; a.volume = 0.8; a.play().then(() => $('music-btn').classList.remove('off')).catch(() => {}); }
+  else { wantMusic = false; a.pause(); $('music-btn').classList.add('off'); }
+}
+
 function bind() {
+  $('music-btn').addEventListener('click', toggleMusic);
+  document.addEventListener('visibilitychange', () => {
+    const a = $('music');
+    if (!a.src) return;
+    if (document.hidden) a.pause();
+    else if (wantMusic) a.play().catch(() => {});
+  });
+
   document.querySelectorAll('.langs button').forEach((b) => b.addEventListener('click', () => {
     lang = b.dataset.lang; safeSet('invite-lang', lang); render();
   }));
@@ -145,6 +179,7 @@ function bind() {
     if (d.classList.contains('opening')) return;
     d.classList.add('opening');
     $('app').hidden = false;
+    startMusic();
     setTimeout(() => d.remove(), 1600);
   };
   $('doors').addEventListener('click', open);
