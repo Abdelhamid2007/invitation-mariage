@@ -31,6 +31,7 @@ export function applyTheme(name) {
   r.setProperty('--gold', t.gold);
   r.setProperty('--door', t.door);
   r.setProperty('--zellige', zellige(t.door, t.gold));
+  r.setProperty('--zellige-soft', zellige(t.bg, t.door));
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = t.door;
 }

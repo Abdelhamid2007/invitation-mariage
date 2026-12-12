@@ -39,6 +39,7 @@ function render() {
   const [a, b] = coupleNames(lang);
   $('name-a').textContent = a; $('name-b').textContent = b;
   $('foot-names').textContent = `${a} & ${b}`;
+  const dn = $('doors-names'); if (dn) dn.textContent = `${a} & ${b}`;
   document.title = `${a} & ${b}`;
   $('hosts').textContent = pick(S.hosts, lang);
   $('message').textContent = pick(S.message, lang);
@@ -135,6 +136,23 @@ function downloadIcs() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// ---------- Pétales de rose ----------
+function rainPetals() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('petals');
+  const colors = [['#f7c6cf', '#e07a8f'], ['#fbe3e6', '#f1a7b5'], ['#f3d9a4', '#d9a648'], ['#e9a0ad', '#b9475f']];
+  for (let i = 0; i < 34; i++) {
+    const p = document.createElement('span');
+    const [c1, c2] = colors[i % colors.length];
+    const size = 9 + Math.random() * 10;
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size * 0.8}px;--c1:${c1};--c2:${c2};` +
+      `--d:${5 + Math.random() * 4}s;--delay:${Math.random() * 2.2}s;--dx:${(Math.random() * 2 - 1) * 70}px`;
+    box.append(p);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 12000);
+}
+
 // ---------- Musique ----------
 let wantMusic = true;
 function startMusic() {
@@ -178,9 +196,10 @@ function bind() {
     const d = $('doors');
     if (d.classList.contains('opening')) return;
     d.classList.add('opening');
-    $('app').hidden = false;
     startMusic();
-    setTimeout(() => d.remove(), 1600);
+    setTimeout(() => { $('app').hidden = false; d.classList.add('entering'); }, 1150);
+    setTimeout(rainPetals, 900);
+    setTimeout(() => d.remove(), 2300);
   };
   $('doors').addEventListener('click', open);
   $('doors').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
