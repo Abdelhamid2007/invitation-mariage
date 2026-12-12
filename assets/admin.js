@@ -299,6 +299,16 @@ function bind() {
     S.events.push({ id: 'ev-' + Date.now().toString(36), date: S.date, time: '', name: { ar: '', fr: '', en: '' }, place: { ar: '', fr: '', en: '' } });
     renderEvents();
   });
+  $('music-test').addEventListener('click', () => {
+    const a = $('music-preview'), url = $('music-url').value.trim();
+    if (!a.paused) { a.pause(); $('music-test').textContent = '▶ Écouter'; return; }
+    if (!url) { $('music-msg').textContent = 'Indique d’abord un fichier ou un lien.'; return; }
+    a.src = new URL(url, inviteBase()).href;
+    a.onloadedmetadata = () => { a.currentTime = Number($('music-start').value) || 0; };
+    a.onerror = () => { $('music-msg').textContent = 'Fichier introuvable ou format non lu. Vérifie le chemin.'; $('music-test').textContent = '▶ Écouter'; };
+    $('music-msg').textContent = '';
+    a.play().then(() => { $('music-test').textContent = '⏸ Arrêter'; }).catch(() => {});
+  });
   $('settings-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     readSettings();
